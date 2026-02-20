@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Credits Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #f5f6f8;
+            --white: #ffffff;
+            --border: #e8eaed;
+            --text: #111214;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --accent: #7c3aed;
+            --accent-light: #ede9fe;
+            --accent-mid: #c4b5fd;
+            --green: #059669;
+            --green-light: #d1fae5;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --red: #dc2626;
+            --red-light: #fff5f5;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 10px;
+            --radius-sm: 6px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+
+        /* Header */
+        .header { margin-bottom: 40px; }
+
+        .header-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .header p { color: var(--text-muted); font-size: 13.5px; }
+
+        /* Examples */
+        .examples-row { display: flex; gap: 8px; margin-bottom: 28px; }
+
+        .ex-btn {
+            flex: 1;
+            padding: 8px 10px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ex-btn:hover { border-color: var(--accent-mid); color: var(--accent); background: var(--accent-light); box-shadow: none; }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .card:focus-within { box-shadow: var(--shadow-md); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title { font-size: 12px; font-weight: 600; color: var(--text); }
+
+        .card-badge {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .card-body { padding: 20px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        input[type="time"] {
+            width: 100%;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+        input[type="number"]::-webkit-inner-spin-button { display: none; }
+
+        .hint { font-size: 11.5px; color: var(--text-light); margin-top: 6px; }
+
+        /* Plan selector */
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .plan-card {
+            padding: 12px 10px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .plan-card:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+
+        .plan-card.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px rgba(124,58,237,0.25);
+        }
+
+        .plan-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .plan-card.active .plan-name { color: #fff; }
+
+        .plan-price {
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--text);
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .plan-card.active .plan-price { color: #fff; }
+
+        .plan-credits {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .plan-card.active .plan-credits { color: rgba(255,255,255,0.75); }
+
+        .plan-note {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .plan-note a { color: var(--accent); text-decoration: none; }
+        .plan-note a:hover { text-decoration: underline; }
+
+        /* Freq tabs */
+        .freq-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .freq-tab {
+            padding: 9px 4px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .freq-tab:hover { border-color: var(--accent-mid); color: var(--accent); background: var(--accent-light); }
+        .freq-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(124,58,237,0.25); }
+
+        .cron-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Toggle */
+        .toggle-card {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .toggle-card:hover { border-color: var(--accent-mid); }
+        .toggle-card.open { border-color: var(--accent); background: var(--accent-light); }
+
+        .toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+        .toggle-switch input { display: none; }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: #d1d5db;
+            border-radius: 22px;
+            transition: background 0.2s;
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-switch input:checked ~ .toggle-track { background: var(--accent); }
+        .toggle-switch input:checked ~ .toggle-track .toggle-thumb { transform: translateX(18px); }
+        .toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
+        .toggle-sub { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+        .toggle-card.open .toggle-label { color: var(--accent); }
+
+        /* Schedule panel */
+        .schedule-panel {
+            display: none;
+            background: var(--white);
+            border: 1.5px solid var(--accent-mid);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+            overflow: hidden;
+            animation: slideDown 0.2s ease;
+        }
+
+        .schedule-panel.open { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .days-grid { display: flex; gap: 6px; margin-bottom: 18px; }
+
+        .day-btn {
+            flex: 1;
+            padding: 8px 4px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .day-btn:hover { border-color: var(--accent-mid); color: var(--accent); }
+        .day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+        /* CTA */
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+            margin-bottom: 12px;
+        }
+
+        .btn-calc:hover { background: #6d28d9; box-shadow: 0 6px 20px rgba(124,58,237,0.4); transform: translateY(-1px); }
+        .btn-calc:active { transform: translateY(0); }
+
+        /* Error */
+        .error-msg {
+            font-size: 12.5px;
+            color: var(--red);
+            padding: 10px 14px;
+            border: 1px solid #fecaca;
+            background: var(--red-light);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* Results */
+        .results-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .results-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+        }
+
+        .results-title { font-size: 12px; font-weight: 600; color: var(--text); }
+
+        .results-live {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--green);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(5,150,105,0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(5,150,105,0); }
+        }
+
+        /* Column headers */
+        .metrics-head {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr 1fr;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .mh-cell {
+            padding: 9px 16px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            border-right: 1px solid var(--border);
+        }
+
+        .mh-cell:last-child { border-right: none; }
+        .mh-cell.highlight { color: var(--accent); }
+
+        /* Metric rows */
+        .metric-row-wrap {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr 1fr;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .metric-row-wrap:last-child { border-bottom: none; }
+        .metric-row-wrap:hover { background: #fafafa; }
+
+        .metric-cell {
+            padding: 16px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .metric-cell:last-child { border-right: none; }
+
+        .metric-period {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .metric-val {
+            font-size: 22px;
+            font-weight: 300;
+            color: var(--text);
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .metric-val.credits { color: var(--accent); font-weight: 500; }
+
+        /* Cost cell */
+        .metric-cell.cost-cell { background: rgba(124,58,237,0.02); }
+
+        .cost-val {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .cost-sub {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+
+        /* Overage badge */
+        .overage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 20px;
+            margin-top: 4px;
+        }
+
+        .overage-badge.ok { background: var(--green-light); color: var(--green); }
+        .overage-badge.warn { background: var(--amber-light); color: var(--amber); }
+        .overage-badge.over { background: var(--red-light); color: var(--red); }
+
+        /* Summary banner */
+        .summary-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .summary-text { font-size: 12px; color: var(--text-muted); }
+        .summary-text strong { color: var(--text); font-weight: 600; }
+
+        .summary-plan-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        input[type="radio"] { display: none; }
+
+        @media (max-width: 540px) {
+            .metrics-head,
+            .metric-row-wrap { grid-template-columns: 70px 1fr 1fr 1fr; }
+            .plan-grid { grid-template-columns: 1fr 1fr; }
+            .freq-tabs { grid-template-columns: 1fr 1fr; }
+            .metric-val, .cost-val { font-size: 17px; }
+            .metric-cell { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <div class="header">
+        <div class="header-eyebrow">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M6 4v2.5l1.5 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Make.com · Automation
+        </div>
+        <h1>Credits Calculator</h1>
+        <p>Estimate runs, credits consumed, and approximate cost based on Make's public pricing.</p>
+    </div>
+
+    <div class="examples-row">
+        <button class="ex-btn" onclick="loadExample(1)">⚡ High frequency</button>
+        <button class="ex-btn" onclick="loadExample(2)">📅 Scheduled window</button>
+        <button class="ex-btn" onclick="loadExample(3)">🕐 Hourly</button>
+    </div>
+
+    <!-- Plan selector -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Make plan (for cost estimation)</span>
+            <span class="card-badge">Step 1</span>
+        </div>
+        <div class="card-body">
+            <div class="plan-grid" id="planGrid">
+                <div class="plan-card" data-plan="free">
+                    <div class="plan-name">Free</div>
+                    <div class="plan-price">$0<span style="font-size:11px">/mo</span></div>
+                    <div class="plan-credits">1,000 cr/mo</div>
+                </div>
+                <div class="plan-card active" data-plan="core">
+                    <div class="plan-name">Core</div>
+                    <div class="plan-price">$9<span style="font-size:11px">/mo</span></div>
+                    <div class="plan-credits">10,000 cr/mo</div>
+                </div>
+                <div class="plan-card" data-plan="pro">
+                    <div class="plan-name">Pro</div>
+                    <div class="plan-price">$16<span style="font-size:11px">/mo</span></div>
+                    <div class="plan-credits">10,000 cr/mo</div>
+                </div>
+                <div class="plan-card" data-plan="teams">
+                    <div class="plan-name">Teams</div>
+                    <div class="plan-price">$29<span style="font-size:11px">/mo</span></div>
+                    <div class="plan-credits">10,000 cr/mo</div>
+                </div>
+            </div>
+            <p class="plan-note">
+                Prices in USD, billed annually. Extra credits cost 25% more than the plan's per-credit rate.
+                <a href="https://www.make.com/en/pricing" target="_blank">View full pricing ↗</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Credits per run -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Credits per execution</span>
+            <span class="card-badge">Step 2</span>
+        </div>
+        <div class="card-body">
+            <label for="creditsPerRun">Operations consumed per run</label>
+            <input type="number" id="creditsPerRun" min="1" value="2">
+            <p class="hint">Each active module = 1 credit. Check your scenario's module count.</p>
+        </div>
+    </div>
+
+    <!-- Frequency -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Execution frequency</span>
+            <span class="card-badge">Step 3</span>
+        </div>
+        <div class="card-body">
+            <label>Trigger type</label>
+            <div class="freq-tabs" id="freqTabs">
+                <div class="freq-tab active" data-type="minutes">Every N min</div>
+                <div class="freq-tab" data-type="hours">Every N hr</div>
+                <div class="freq-tab" data-type="daily">N × daily</div>
+                <div class="freq-tab" data-type="cron">Cron</div>
+            </div>
+            <div id="scheduleInputWrap">
+                <label id="scheduleLabel">Interval in minutes</label>
+                <input type="number" id="scheduleValue" min="1" value="15">
+            </div>
+            <div id="cronWarning" class="cron-note" style="display:none;">
+                Cron / Custom expressions assume 1 run per day unless a time window is defined below.
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule toggle -->
+    <div class="toggle-card" id="toggleRow" onclick="toggleScheduleDetails()">
+        <div class="toggle-switch">
+            <input type="checkbox" id="useSchedule">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="toggle-label">Restrict to a time window</div>
+        <span class="toggle-sub" id="toggleSub">Runs 24 / 7</span>
+    </div>
+
+    <!-- Schedule panel -->
+    <div class="schedule-panel" id="schedulePanel">
+        <div class="card-header">
+            <span class="card-title">Time window</span>
+            <span class="card-badge">Step 4</span>
+        </div>
+        <div class="card-body">
+            <label>Active days</label>
+            <div class="days-grid" id="daysGrid">
+                <div class="day-btn active" data-day="1">Mo</div>
+                <div class="day-btn active" data-day="2">Tu</div>
+                <div class="day-btn active" data-day="3">We</div>
+                <div class="day-btn active" data-day="4">Th</div>
+                <div class="day-btn active" data-day="5">Fr</div>
+                <div class="day-btn" data-day="6">Sa</div>
+                <div class="day-btn" data-day="0">Su</div>
+            </div>
+            <div class="time-row">
+                <div>
+                    <label for="startTime">Start time</label>
+                    <input type="time" id="startTime" value="09:00">
+                </div>
+                <div>
+                    <label for="endTime">End time</label>
+                    <input type="time" id="endTime" value="18:00">
+                </div>
+            </div>
+            <label for="timeZone">Timezone</label>
+            <input type="text" id="timeZone" value="America/Guayaquil">
+            <p class="hint">Used as reference for the active window definition.</p>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <button class="btn-calc" onclick="calculateCredits()">Calculate consumption</button>
+    <div id="error" class="error-msg"></div>
+
+    <!-- Results -->
+    <div class="results-card">
+        <div class="results-header">
+            <span class="results-title">Estimated consumption &amp; cost</span>
+            <span class="results-live"><span class="live-dot"></span>Auto-updating</span>
+        </div>
+
+        <!-- Column headers -->
+        <div class="metrics-head">
+            <div class="mh-cell">Period</div>
+            <div class="mh-cell">Runs</div>
+            <div class="mh-cell">Credits</div>
+            <div class="mh-cell highlight">≈ Cost</div>
+        </div>
+
+        <!-- Hour -->
+        <div class="metric-row-wrap">
+            <div class="metric-cell"><span class="metric-period">Hour</span></div>
+            <div class="metric-cell"><span class="metric-val" id="rph">—</span></div>
+            <div class="metric-cell"><span class="metric-val credits" id="cph">—</span></div>
+            <div class="metric-cell cost-cell">
+                <span class="cost-val" id="costh">—</span>
+                <span class="cost-sub" id="costh-sub"></span>
+            </div>
+        </div>
+
+        <!-- Day -->
+        <div class="metric-row-wrap">
+            <div class="metric-cell"><span class="metric-period">Day</span></div>
+            <div class="metric-cell"><span class="metric-val" id="rpd">—</span></div>
+            <div class="metric-cell"><span class="metric-val credits" id="cpd">—</span></div>
+            <div class="metric-cell cost-cell">
+                <span class="cost-val" id="costd">—</span>
+                <span class="cost-sub" id="costd-sub"></span>
+            </div>
+        </div>
+
+        <!-- Week -->
+        <div class="metric-row-wrap">
+            <div class="metric-cell"><span class="metric-period">Week</span></div>
+            <div class="metric-cell"><span class="metric-val" id="rpw">—</span></div>
+            <div class="metric-cell"><span class="metric-val credits" id="cpw">—</span></div>
+            <div class="metric-cell cost-cell">
+                <span class="cost-val" id="costw">—</span>
+                <span class="cost-sub" id="costw-sub"></span>
+            </div>
+        </div>
+
+        <!-- Month -->
+        <div class="metric-row-wrap">
+            <div class="metric-cell"><span class="metric-period">Month</span></div>
+            <div class="metric-cell"><span class="metric-val" id="rpm">—</span></div>
+            <div class="metric-cell"><span class="metric-val credits" id="cpm">—</span></div>
+            <div class="metric-cell cost-cell">
+                <span class="cost-val" id="costm">—</span>
+                <div id="overage-badge" class="overage-badge" style="display:none"></div>
+                <span class="cost-sub" id="costm-sub"></span>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-banner" id="summaryBanner">
+            <span class="summary-text" id="summaryText">Select a plan and configure your scenario above.</span>
+            <span class="summary-plan-pill" id="summaryPill">Core · $9/mo</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- Hidden radios -->
+<input type="radio" id="schedMin" name="scheduleType" value="minutes" checked>
+<input type="radio" id="schedHour" name="scheduleType" value="hours">
+<input type="radio" id="schedDaily" name="scheduleType" value="daily">
+<input type="radio" id="schedCron" name="scheduleType" value="cron">
+
+<script>
+    // ── Plan data (annual billing, public pricing as of early 2026) ──
+    const PLANS = {
+        free:  { name: 'Free',  price: 0,   credits: 1000,   label: 'Free · $0/mo' },
+        core:  { name: 'Core',  price: 9,   credits: 10000,  label: 'Core · $9/mo' },
+        pro:   { name: 'Pro',   price: 16,  credits: 10000,  label: 'Pro · $16/mo' },
+        teams: { name: 'Teams', price: 29,  credits: 10000,  label: 'Teams · $29/mo' },
+    };
+
+    let currentType = 'minutes';
+    let currentPlan = 'core';
+
+    const freqMap = { minutes:'schedMin', hours:'schedHour', daily:'schedDaily', cron:'schedCron' };
+
+    // ── Plan selector ──
+    document.getElementById('planGrid').addEventListener('click', e => {
+        const card = e.target.closest('.plan-card');
+        if (!card) return;
+        document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        currentPlan = card.dataset.plan;
+        calculateCredits();
+    });
+
+    // ── Freq tabs ──
+    document.getElementById('freqTabs').addEventListener('click', e => {
+        const tab = e.target.closest('.freq-tab');
+        if (!tab) return;
+        document.querySelectorAll('.freq-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentType = tab.dataset.type;
+        document.getElementById(freqMap[currentType]).checked = true;
+        toggleScheduleInput();
+        calculateCredits();
+    });
+
+    function toggleScheduleInput() {
+        const wrap = document.getElementById('scheduleInputWrap');
+        const warn = document.getElementById('cronWarning');
+        const lbl = document.getElementById('scheduleLabel');
+        if (currentType === 'cron') {
+            wrap.style.display = 'none'; warn.style.display = 'block';
+        } else {
+            wrap.style.display = 'block'; warn.style.display = 'none';
+            lbl.textContent = { minutes:'Interval in minutes', hours:'Interval in hours', daily:'Number of runs per day' }[currentType];
+        }
+    }
+
+    function toggleScheduleDetails() {
+        const cb = document.getElementById('useSchedule');
+        cb.checked = !cb.checked;
+        document.getElementById('schedulePanel').classList.toggle('open', cb.checked);
+        document.getElementById('toggleRow').classList.toggle('open', cb.checked);
+        document.getElementById('toggleSub').textContent = cb.checked ? 'Time window active' : 'Runs 24 / 7';
+        calculateCredits();
+    }
+
+    document.getElementById('daysGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.day-btn');
+        if (!btn) return;
+        btn.classList.toggle('active');
+        calculateCredits();
+    });
+
+    // ── Helpers ──
+    function fmt(n) {
+        if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+        if (n >= 1000) return (n / 1000).toFixed(2) + 'k';
+        if (n < 10) return n.toFixed(1);
+        return Math.round(n).toLocaleString();
+    }
+
+    function fmtCost(usd) {
+        if (usd === 0) return '$0.00';
+        if (usd < 0.01) return '< $0.01';
+        if (usd >= 1000) return '$' + (usd / 1000).toFixed(1) + 'k';
+        return '$' + usd.toFixed(2);
+    }
+
+    /**
+     * Cost calculation logic:
+     * - Per-credit rate = plan_price / plan_credits
+     * - Credits within plan quota: billed at plan rate (amortized as plan_price/plan_credits)
+     * - Credits exceeding monthly quota: billed at plan rate × 1.25 (extra credits cost 25% more)
+     * - For sub-month periods, we prorate the plan cost and add overage if applicable.
+     *
+     * For simplicity, monthly cost = plan.price + overage_cost
+     * where overage_cost = max(0, monthly_credits - plan.credits) × (plan.price / plan.credits) × 1.25
+     * For free plan (price=0), extra credits = $0 (can't purchase — user must upgrade)
+     */
+    function computeCost(credits, plan, period) {
+        // period: 'hour'|'day'|'week'|'month'
+        // We scale monthly figures
+        const monthlyCredits = credits; // already period-specific, we'll handle fractions
+
+        if (plan.price === 0) {
+            // Free plan: no cost, but show overage warning
+            return { cost: 0, isOverage: credits > plan.credits, overageCredits: Math.max(0, credits - plan.credits) };
+        }
+
+        const ratePerCredit = plan.price / plan.credits; // $/credit at plan rate
+
+        if (period === 'month') {
+            const includedCost = plan.price; // what you pay regardless
+            const overageCredits = Math.max(0, credits - plan.credits);
+            const overageCost = overageCredits * ratePerCredit * 1.25;
+            return { cost: includedCost + overageCost, isOverage: overageCredits > 0, overageCredits };
+        } else {
+            // For hour/day/week: prorate
+            const cost = credits * ratePerCredit;
+            return { cost, isOverage: false, overageCredits: 0 };
+        }
+    }
+
+    // ── Main calculation ──
+    function calculateCredits() {
+        const cr = parseFloat(document.getElementById('creditsPerRun').value);
+        const sv = parseFloat(document.getElementById('scheduleValue').value);
+        const useSched = document.getElementById('useSchedule').checked;
+        const errEl = document.getElementById('error');
+        errEl.style.display = 'none';
+
+        const err = msg => { errEl.textContent = msg; errEl.style.display = 'block'; };
+
+        if (isNaN(cr) || cr <= 0) { err('Credits per run must be a positive number.'); return; }
+        if (currentType !== 'cron' && (isNaN(sv) || sv <= 0)) { err('Frequency value must be positive.'); return; }
+
+        let intMin = 0;
+        if (currentType === 'minutes') intMin = sv;
+        else if (currentType === 'hours') intMin = sv * 60;
+        else if (currentType === 'daily') intMin = (24 * 60) / sv;
+        else intMin = 24 * 60;
+
+        let rpda = 0;
+        if (useSched) {
+            const st = document.getElementById('startTime').value;
+            const et = document.getElementById('endTime').value;
+            const ad = document.querySelectorAll('#daysGrid .day-btn.active').length;
+            if (ad === 0) { err('Please select at least one active day.'); return; }
+            const [sh, sm] = st.split(':').map(Number);
+            const [eh, em] = et.split(':').map(Number);
+            const tot = (eh * 60 + em) - (sh * 60 + sm);
+            if (tot <= 0) { err('End time must be after start time.'); return; }
+            const rda = currentType === 'cron' ? 1 : tot / intMin;
+            rpda = (rda * ad) / 7;
+        } else {
+            rpda = currentType === 'cron' ? 1 : (60 / intMin) * 24;
+        }
+
+        const rph = rpda / 24;
+        const rpd = rpda;
+        const rpw = rpda * 7;
+        const rpm = rpda * 30;
+
+        const cph = rph * cr;
+        const cpd = rpd * cr;
+        const cpw = rpw * cr;
+        const cpm = rpm * cr;
+
+        // Set runs & credits
+        const s = (id, v) => document.getElementById(id).textContent = fmt(v);
+        s('rph', rph); s('cph', cph);
+        s('rpd', rpd); s('cpd', cpd);
+        s('rpw', rpw); s('cpw', cpw);
+        s('rpm', rpm); s('cpm', cpm);
+
+        // Cost calculations
+        const plan = PLANS[currentPlan];
+        const ratePerCredit = plan.price > 0 ? plan.price / plan.credits : 0;
+
+        // Hour / Day / Week — simple prorated
+        document.getElementById('costh').textContent = fmtCost(cph * ratePerCredit);
+        document.getElementById('costh-sub').textContent = '';
+        document.getElementById('costd').textContent = fmtCost(cpd * ratePerCredit);
+        document.getElementById('costd-sub').textContent = '';
+        document.getElementById('costw').textContent = fmtCost(cpw * ratePerCredit);
+        document.getElementById('costw-sub').textContent = '';
+
+        // Month — full plan logic
+        const mc = computeCost(cpm, plan, 'month');
+        const badge = document.getElementById('overage-badge');
+
+        if (plan.price === 0) {
+            document.getElementById('costm').textContent = '$0.00';
+            if (mc.isOverage) {
+                badge.className = 'overage-badge over';
+                badge.textContent = `+${fmt(mc.overageCredits)} cr over limit`;
+                badge.style.display = 'inline-flex';
+                document.getElementById('costm-sub').textContent = 'Upgrade needed for extra credits';
+            } else {
+                badge.style.display = 'none';
+                document.getElementById('costm-sub').textContent = 'Within free plan limit';
+            }
+        } else {
+            document.getElementById('costm').textContent = fmtCost(mc.cost);
+            if (mc.isOverage) {
+                const overageCost = mc.overageCredits * ratePerCredit * 1.25;
+                badge.className = 'overage-badge warn';
+                badge.textContent = `+${fmt(mc.overageCredits)} cr overage`;
+                badge.style.display = 'inline-flex';
+                document.getElementById('costm-sub').textContent = `Plan $${plan.price} + $${overageCost.toFixed(2)} extra (×1.25)`;
+            } else {
+                badge.className = 'overage-badge ok';
+                badge.textContent = `Within ${plan.name} plan`;
+                badge.style.display = 'inline-flex';
+                document.getElementById('costm-sub').textContent = `${fmt(cpm)} / ${fmt(plan.credits)} credits used`;
+            }
+        }
+
+        // Summary banner
+        document.getElementById('summaryPill').textContent = plan.label;
+        const pctUsed = plan.credits > 0 ? Math.round((cpm / plan.credits) * 100) : 0;
+        if (plan.price === 0 && mc.isOverage) {
+            document.getElementById('summaryText').innerHTML = `Your scenario uses <strong>${fmt(cpm)} credits/mo</strong> — exceeds the Free plan limit. Consider upgrading.`;
+        } else if (mc.isOverage) {
+            document.getElementById('summaryText').innerHTML = `<strong>${fmt(cpm)} credits/mo</strong> — ${pctUsed}% of ${plan.name} plan. Overage applies (+25%).`;
+        } else {
+            document.getElementById('summaryText').innerHTML = `<strong>${fmt(cpm)} credits/mo</strong> — ${pctUsed}% of ${plan.name} plan's ${fmt(plan.credits)} cr included.`;
+        }
+    }
+
+    // ── Examples ──
+    function loadExample(n) {
+        document.getElementById('useSchedule').checked = false;
+        document.getElementById('schedulePanel').classList.remove('open');
+        document.getElementById('toggleRow').classList.remove('open');
+        document.getElementById('toggleSub').textContent = 'Runs 24 / 7';
+        document.getElementById('error').style.display = 'none';
+        document.querySelectorAll('.freq-tab').forEach(t => t.classList.remove('active'));
+
+        if (n === 1) {
+            document.getElementById('creditsPerRun').value = 5;
+            currentType = 'minutes';
+            document.getElementById('scheduleValue').value = 5;
+        } else if (n === 2) {
+            document.getElementById('creditsPerRun').value = 10;
+            currentType = 'daily';
+            document.getElementById('scheduleValue').value = 3;
+            document.getElementById('useSchedule').checked = true;
+            document.getElementById('schedulePanel').classList.add('open');
+            document.getElementById('toggleRow').classList.add('open');
+            document.getElementById('toggleSub').textContent = 'Time window active';
+            document.getElementById('startTime').value = '09:00';
+            document.getElementById('endTime').value = '18:00';
+            document.querySelectorAll('#daysGrid .day-btn').forEach((b, i) => b.classList.toggle('active', i < 5));
+        } else if (n === 3) {
+            document.getElementById('creditsPerRun').value = 1;
+            currentType = 'hours';
+            document.getElementById('scheduleValue').value = 4;
+        }
+
+        document.querySelectorAll('.freq-tab').forEach(t => { if (t.dataset.type === currentType) t.classList.add('active'); });
+        toggleScheduleInput();
+        calculateCredits();
+    }
+
+    // Init
+    toggleScheduleInput();
+    calculateCredits();
+
+    document.querySelectorAll('input[type="number"], input[type="time"], input[type="text"]').forEach(el => {
+        el.addEventListener('input', calculateCredits);
+    });
+</script>
+</body>
+</html>
